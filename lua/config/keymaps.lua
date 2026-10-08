@@ -34,6 +34,45 @@ vim.keymap.set("n", "<leader>P", function()
   utils.bootstrap_project()
 end, { desc = "Project Bootstrap", silent = true })
 
+-- ===================================================================
+-- IntelliJ-style Run / Debug (framework-aware: Spring Boot, Angular, ...)
+-- ===================================================================
+local run = utils.run_manager
+
+-- <leader>r group (works in any terminal)
+vim.keymap.set("n", "<leader>rr", run.run, { desc = "Run (last/active config)", silent = true })
+vim.keymap.set("n", "<leader>rs", run.select, { desc = "Select & Run config", silent = true })
+vim.keymap.set("n", "<leader>rd", run.debug, { desc = "Debug", silent = true })
+vim.keymap.set("n", "<leader>rx", run.stop, { desc = "Stop running app", silent = true })
+vim.keymap.set("n", "<leader>rc", run.rerun, { desc = "Rerun last", silent = true })
+vim.keymap.set("n", "<leader>ru", run.toggle_panel, { desc = "Toggle Run panel", silent = true })
+
+-- IntelliJ function-key aliases (GUI / capable terminals)
+vim.keymap.set("n", "<S-F10>", run.run, { desc = "Run", silent = true })
+vim.keymap.set("n", "<S-F9>", run.debug, { desc = "Debug", silent = true })
+vim.keymap.set("n", "<C-F2>", run.stop, { desc = "Stop", silent = true })
+vim.keymap.set("n", "<C-F5>", run.rerun, { desc = "Rerun", silent = true })
+vim.keymap.set("n", "<M-S-F10>", run.select, { desc = "Edit/Select run config", silent = true })
+
+-- ===================================================================
+-- Workspace: multiple projects in one window
+-- ===================================================================
+local ws = utils.workspace
+vim.keymap.set("n", "<leader>pw", ws.menu, { desc = "Workspace menu", silent = true })
+vim.keymap.set("n", "<leader>pa", ws.add_existing, { desc = "Add existing project", silent = true })
+vim.keymap.set("n", "<leader>pn", ws.add_new, { desc = "Create new project", silent = true })
+vim.keymap.set("n", "<leader>ps", ws.switch, { desc = "Switch project", silent = true })
+vim.keymap.set("n", "<leader>pr", ws.remove, { desc = "Remove project", silent = true })
+vim.keymap.set("n", "<leader>pl", ws.list, { desc = "List projects", silent = true })
+
+-- Register which-key groups when available
+pcall(function()
+  require("which-key").add({
+    { "<leader>r", group = "Run/Debug" },
+    { "<leader>p", group = "Projects/Workspace" },
+  })
+end)
+
 -- lazy
 vim.keymap.set("n", "<leader>lh", "<cmd>Lazy<cr>", { desc = "Lazy Home" })
 vim.keymap.set("n", "<leader>le", "<cmd>LazyExtras<cr>", { desc = "Lazy Extras" })

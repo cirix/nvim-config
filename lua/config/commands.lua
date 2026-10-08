@@ -128,3 +128,126 @@ command("ClearRegisters", function()
 end, {
   desc = "Clear yank/delete registers",
 })
+
+-- --------------------------------------------------------------------
+-- Run npm Scripts in the Current Project
+-- --------------------------------------------------------------------
+-- Runs npm scripts defined in the nearest `package.json`, executed from
+-- the project root in a terminal split. The package manager is detected
+-- automatically from the lockfile (npm / pnpm / yarn / bun).
+--
+-- Usage examples:
+--   :NpmRun            → Pick a script from package.json interactively
+--   :NpmRun dev        → Run the "dev" script directly
+--   :NpmRun test -- --watch → Extra args after the script are forwarded
+--
+-- Script names are available via <Tab> completion.
+
+-- Locate the nearest package.json by searching upward from the current file
+-- (or cwd when the buffer has no file), returning its path and project root.
+local function npm_project()
+  local start = vim.fn.expand("%:p:h")
+  if start == "" then
+    start = vim.fn.getcwd()
+  end
+  local pkg_path = vim.fs.find({ "package.json" }, { upward = true, path = start })[1]
+  if not pkg_path then
+    return nil
+  end
+  return pkg_path, vim.fs.dirname(pkg_path)
+end
+
+-- Detect the package manager for a project based on its lockfile.
+local function npm_pkg_mgr(project_root)
+  local function has(file)
+    return vim.fn.filereadable(project_root .. "/" .. file) == 1
+  end
+  if has("pnpm-lock.yaml") then
+    return "pnpm"
+  elseif has("yarn.lock") then
+    return "yarn"
+  elseif has("bun.lockb") or has("bun.lock") then
+    return "bun"
+  end
+  return "npm"
+end
+
+-- Read and decode the "scripts" table from a package.json file.
+local function npm_scripts(pkg_path)
+  local file = io.open(pkg_path, "r")
+  if not file then
+    return {}
+  end
+  local content = file:read("*all")
+  file:close()
+
+  local ok, parsed = pcall(vim.fn.json_decode, content)
+  if not ok or type(parsed) ~= "table" or type(parsed.scripts) ~= "table" then
+    return {}
+  end
+  return parsed.scripts
+end
+
+command("NpmRun", function(args)
+  local pkg_path, project_root = npm_project()
+  if not pkg_path then
+    vim.notify("No package.json found in the current project", vim.log.levels.WARN, { title = "NpmRun" })
+    return
+  end
+
+  local pkg_mgr = npm_pkg_mgr(project_root)
+  local term_cmd = "bot 10 new | term "
+
+  local function run(script)
+    local cmd = string.format(
+      "cd %s && %s run %s",
+      vim.fn.shellescape(project_root),
+      pkg_mgr,
+      script
+    )
+    vim.cmd(term_cmd .. cmd)
+  end
+
+  -- Script (and any extra args) passed directly on the command line.
+  if args.args ~= nil and args.args ~= "" then
+    run(args.args)
+    return
+  end
+
+  -- No argument: present an interactive picker of available scripts.
+  local scripts = npm_scripts(pkg_path)
+  local keys = vim.tbl_keys(scripts)
+  if #keys == 0 then
+    vim.notify("No scripts defined in package.json", vim.log.levels.WARN, { title = "NpmRun" })
+    return
+  end
+  table.sort(keys)
+
+  vim.ui.select(keys, {
+    prompt = string.format("󰎙  Select %s script to run:", pkg_mgr),
+    format_item = function(item)
+      return string.format("%s  →  %s", item, scripts[item])
+    end,
+  }, function(choice)
+    if choice then
+      run(choice)
+    end
+  end)
+end, {
+  nargs = "?",
+  desc = "Run an npm script from the current project's package.json",
+  complete = function(arg_lead)
+    local pkg_path = npm_project()
+    if not pkg_path then
+      return {}
+    end
+    local matches = {}
+    for name in pairs(npm_scripts(pkg_path)) do
+      if name:find(arg_lead, 1, true) == 1 then
+        table.insert(matches, name)
+      end
+    end
+    table.sort(matches)
+    return matches
+  end,
+})
