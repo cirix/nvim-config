@@ -3,6 +3,8 @@
 return {
   "neovim/nvim-lspconfig",
   opts = function(_, opts)
+    opts.inlay_hints.enabled = false
+
     local custom_path = "plugins.lsp.settings"
 
     local disabled_servers = {

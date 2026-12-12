@@ -2,7 +2,8 @@
 -- NOTE: For .NET Development
 return {
   "GustavEikaas/easy-dotnet.nvim",
-  event = "VeryLazy",
+  ft = { "cs", "fsharp", "vb", "razor" },
+  cmd = "Dotnet",
   keys = {
     {
       "<leader>cDd",

@@ -17,79 +17,32 @@ Perfect for developers seeking a unified environment for web development, backen
 
 ## Installation
 
-### Prerequisites
+Run the Bash installer from Bash or Zsh; by default it installs core system tools, Neovim 0.12+, the language SDKs represented by this configuration, R, Composer, TeX Live, JetBrainsMono Nerd Font, user-local editor tools, the configuration, and its Lazy.nvim plugins. Mise manages the portable language SDKs and adds or updates their entries in `~/.config/mise/config.toml`, leaving unrelated settings intact. The installer supports macOS with Homebrew, common Linux package managers (apt, dnf, pacman, zypper, apk), Termux, FreeBSD pkg, and Windows Git Bash with Scoop. WSL works as a Linux environment.
 
-In windows, you can use [scoop](https://scoop.sh/) to install them.
-
-- **Docker:**
-  - [lazydocker](https://github.com/jesseduffield/lazydocker)
-
-- **Git:**
-  - [lazygit](https://github.com/jesseduffield/lazygit)
-
-- **Telescope:**
-  - [fd](https://github.com/sharkdp/fd)
-  - [bat](https://github.com/sharkdp/bat)
-  - [ripgrep](https://github.com/BurntSushi/ripgrep)
-  - [make](https://www.gnu.org/software/make/)
-  - [mingw-nuwen](https://nuwen.net/mingw.html)
-
-- **Mason.nvim:**
-  - [nodejs](https://nodejs.org/en)
-
-- **Tree-sitter:**
-  - [tree-sitter-cli](https://www.npmjs.com/package/tree-sitter-cli)
-
-- **Nerd Font (For Icons):**
-  - [JetBrainsMono](https://github.com/ryanoasis/nerd-fonts/tree/master/patched-fonts/JetBrainsMono)
-  - [Other Fonts](https://www.nerdfonts.com/font-downloads)
-
-### Quick Install (Recommended)
-
-#### Linux/macOS
+The full SDK profile is intentionally large and can take significant time, disk space, and bandwidth. Use `--sdk-scope common` for the core Node.js, Python, Go, Rust, Java, .NET, PHP, Ruby, and CMake toolchains; use `--skip-sdks` to skip Mise-managed SDKs. R, Composer, and TeX Live use OS packages; package availability varies by platform, and unavailable optional packages are reported. `--skip-system-packages` also skips those. Docker/database services are not configured or started. The font is installed per-user, but you must select **JetBrainsMono Nerd Font** in your terminal profile; Termux may require restarting its app.
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/Alexis12119/nvim-config/main/installer/install.sh)
+set -e
+installer="$(mktemp)"
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://raw.githubusercontent.com/cirix/nvim-config/main/installer/install.sh -o "$installer"
+bash "$installer"
 ```
 
-#### Windows (PowerShell)
+Or, from an existing checkout, run `bash installer/install.sh`. The script detects local configuration files, backs up an existing Neovim config before replacing it, and does not delete Neovim's plugin data.
 
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Useful options:
 
-Invoke-WebRequest https://raw.githubusercontent.com/Alexis12119/nvim-config/main/installer/install.ps1 -UseBasicParsing |
-Invoke-Expression
+```bash
+bash installer/install.sh --dry-run
+bash installer/install.sh --skip-system-packages
+bash installer/install.sh --sdk-scope common --skip-font
+bash installer/install.sh --yes --launch
 ```
 
-### Manual Install
+Set `NVIM_CONFIG_REPO` or pass `--repo URL` to install a fork; set `NVIM_CONFIG_DIR` or pass `--config-dir DIR` to choose another config path. On Linux/macOS, if the package manager's Neovim is older than 0.12, the installer uses the official stable binary under `~/.local/opt`. Unknown platforms can use `--skip-system-packages` after installing the listed prerequisites manually.
 
-1. Backup your current Neovim configuration:
-
-   ```bash
-   # Linux/macOS
-   mv ~/.config/nvim ~/.config/nvim.backup
-   mv ~/.local/share/nvim ~/.local/share/nvim.backup
-
-   # Windows
-   mv $env:LOCALAPPDATA\nvim $env:LOCALAPPDATA\nvim.backup
-   mv $env:LOCALAPPDATA\nvim-data $env:LOCALAPPDATA\nvim-data.backup
-   ```
-
-2. Clone this configuration:
-
-   ```bash
-   # Linux/macOS
-   git clone https://github.com/Alexis12119/nvim-config.git ~/.config/nvim
-
-   # Windows
-   git clone https://github.com/Alexis12119/nvim-config.git $env:LOCALAPPDATA\nvim
-   ```
-
-3. Start Neovim and let Lazy install the plugins:
-
-   ```bash
-   nvim
-   ```
+Mason can install configured language servers after setup. To keep the default installation smaller, pass `--sdk-scope common` or `--skip-sdks` and install the additional toolchains only when needed.
 
 ## Features
 
@@ -100,8 +53,9 @@ Invoke-Expression
 
 ### 🤖 AI & Coding
 
-- **Supermaven** - Primary AI-powered code completion with blazing fast suggestions
-- **OpenCode (Disabled)** - Alternative AI assistant available but disabled for performance
+- **GitHub Copilot** - Native inline completions and Copilot Chat
+- **Sidekick** - Next-edit suggestions and CLI integration
+- **OpenCode** - Alternative AI assistant integration
 - **LuaSnip** - Snippet engine with VSCode-compatible snippet support
 - **Mini Comment/Surround** - Quick commenting and surrounding operations
 - **Yanky** - Enhanced yank/paste with ring buffer and system clipboard integration
@@ -271,7 +225,7 @@ vim.g.colorscheme = "tokyonight"  -- Switch theme
 ### Key Customizations
 
 - **Custom LSP Settings**: Tailored configurations for each language server
-- **AI Integration**: Supermaven for intelligent code completion
+- **AI Integration**: GitHub Copilot inline completions and chat
 - **Project Management**: Custom patterns for intelligent project detection
 - **Database Tools**: Integrated vim-dadbod suite for database management
 - **Smart Search**: Dynamic search highlighting with intelligent toggling
@@ -282,7 +236,7 @@ The following plugins are intentionally disabled to avoid conflicts:
 
 - **nvim-tree** - File explorer (disabled)
 - **oil.nvim** - Buffer explorer (disabled)
-- **opencode** - AI assistant (disabled, Supermaven used instead)
+- **OpenCode TUI integration** - Disabled; the OpenCode Neovim integration remains available
 
 ## Structure
 

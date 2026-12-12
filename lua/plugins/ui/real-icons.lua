@@ -6,14 +6,14 @@ return {
   opts = {
     pack = "material",
     integrations = {
-      telescope = true,
+      telescope = false,
       fzf_lua = true,
       neo_tree = true,
-      nvim_tree = true,
+      nvim_tree = false,
       snacks_picker = true,
       oil = true,
-      lualine = true,
-      bufferline = true,
+      lualine = false,
+      bufferline = false,
     },
   },
 }

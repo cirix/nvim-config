@@ -6,6 +6,9 @@
 -- Reference (LazyVim defaults): https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- ====================================================================
 
+-- Let Prettier format while ESLint reports diagnostics and offers fixes.
+vim.g.lazyvim_eslint_auto_format = false
+
 -- Show a global statusline instead of one per window
 vim.o.laststatus = 3
 

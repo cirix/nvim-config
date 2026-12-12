@@ -15,7 +15,7 @@ return {
       keymap_prefix = "<leader>a",
       keymap = {
         editor = {
-          ["<leader>aa"] = { "toggle" }, -- Open opencode. Close if opened
+          ["<leader>ao"] = { "toggle" }, -- Open opencode. Close if opened
         },
       },
     },

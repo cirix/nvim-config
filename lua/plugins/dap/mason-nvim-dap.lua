@@ -5,7 +5,7 @@ return {
   opts = {
     -- Makes a best effort to setup the various debuggers with
     -- reasonable debug configurations
-    automatic_installation = true,
+    automatic_installation = { exclude = { "chrome" } },
 
     -- You can provide additional configuration to the handlers,
     -- see mason-nvim-dap README for more information
